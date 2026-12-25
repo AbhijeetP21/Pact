@@ -23,7 +23,9 @@ export const themeInitScript = `(function(){
     var d=c==='dark'||(c!=='light'&&m.matches);
     var r=document.documentElement;
     r.classList.toggle('dark',d);
-    r.style.colorScheme=d?'dark':'light';
+    // 'only light' stops phone browsers with forced dark mode (Samsung Internet,
+    // Chrome's auto dark theme) from re-darkening the page after Light is chosen.
+    r.style.colorScheme=d?'dark':'only light';
     var meta=document.querySelector('meta[name="theme-color"]');
     if(meta)meta.setAttribute('content',d?'${THEME_COLORS.dark}':'${THEME_COLORS.light}');
   }
