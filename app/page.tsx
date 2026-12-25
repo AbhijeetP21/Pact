@@ -52,7 +52,10 @@ export default async function Home() {
           <ThemePicker className={styles.menuTheme} />
           {account ? (
             <>
-              <Link href="/room/new">New call</Link>
+              {/* On phones this folds away: the account menu and the hero both offer it. */}
+              <Link href="/room/new" className={styles.menuSecondary}>
+                New call
+              </Link>
               <AccountMenu user={account} />
             </>
           ) : (

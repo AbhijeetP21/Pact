@@ -155,9 +155,13 @@
   }
 }
 
+/* Phones: the section links fold away, but the theme choice stays in the bar. */
 @media (max-width: 760px) {
-  .menu .menuSecondary,
-  .menu .menuTheme {
+  .menu {
+    gap: 0.25rem 0.875rem;
+  }
+
+  .menu .menuSecondary {
     display: none;
   }
 }
