@@ -1,43 +1,46 @@
 import { cn } from '@/lib/utils'
+import styles from './call.module.css'
 
 const STATE_STYLES: Record<
   RTCPeerConnectionState,
-  { color: string; label: string; pulse?: boolean }
+  { tone: string; label: string; pulse?: boolean }
 > = {
-  new: { color: 'bg-amber-500', label: 'Connecting', pulse: true },
-  connecting: { color: 'bg-amber-500', label: 'Connecting', pulse: true },
-  connected: { color: 'bg-green-500', label: 'Connected' },
-  disconnected: { color: 'bg-amber-500', label: 'Reconnecting', pulse: true },
-  failed: { color: 'bg-red-500', label: 'Connection failed' },
-  closed: { color: 'bg-red-500', label: 'Disconnected' },
+  new: { tone: 'text-amber-300', label: 'Connecting', pulse: true },
+  connecting: { tone: 'text-amber-300', label: 'Connecting', pulse: true },
+  connected: { tone: 'text-emerald-400', label: 'Connected' },
+  disconnected: { tone: 'text-amber-300', label: 'Reconnecting', pulse: true },
+  failed: { tone: 'text-red-400', label: 'Connection lost' },
+  closed: { tone: 'text-red-400', label: 'Disconnected' },
 }
 
-/** A small status dot reflecting a peer's ICE/connection state. */
+/**
+ * A peer's connection, shown only when something needs attention: a dot and
+ * a word ("Reconnecting") over the tile. A healthy connection shows nothing,
+ * so tiles stay clean.
+ */
 export function ConnectionBadge({
   state,
+  compact = false,
   className,
 }: {
   state: RTCPeerConnectionState
+  compact?: boolean
   className?: string
 }) {
-  const { color, label, pulse } = STATE_STYLES[state] ?? STATE_STYLES.new
+  if (state === 'connected') return null
+  const { tone, label, pulse } = STATE_STYLES[state] ?? STATE_STYLES.new
 
   return (
     <span
-      className={cn('relative inline-flex size-2.5', className)}
       role="status"
-      aria-label={label}
-      title={label}
-    >
-      {pulse && (
-        <span
-          className={cn(
-            'absolute inline-flex size-full animate-ping rounded-full opacity-75',
-            color,
-          )}
-        />
+      className={cn(
+        'flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-1 font-medium text-white backdrop-blur',
+        compact ? 'text-xs' : 'text-[0.8125rem]',
+        className,
       )}
-      <span className={cn('relative inline-flex size-2.5 rounded-full', color)} />
+    >
+      <span className={cn(pulse ? styles.dotPulse : styles.dot, tone)} aria-hidden="true" />
+      {label}
     </span>
   )
 }

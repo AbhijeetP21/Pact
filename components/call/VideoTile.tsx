@@ -8,11 +8,12 @@ import type { Participant } from '@/types'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ConnectionBadge } from '@/components/call/ConnectionBadge'
 import { StreamVideo } from '@/components/call/StreamVideo'
+import styles from './call.module.css'
 
 /**
- * A single participant tile: live video (or avatar fallback), name overlay,
- * mic/camera status, connection badge, and a speaking ring. The local tile is
- * visually distinct (violet ring + "You") and muted to prevent echo.
+ * A single participant tile: live video (or their picture), name, mic and
+ * camera state, a connection warning when needed, and a violet ring while
+ * they speak. The local tile is muted to prevent echo.
  */
 export function VideoTile({
   participant,
@@ -27,12 +28,13 @@ export function VideoTile({
   /** Pre-computed speaking state for the local tile (avoids a 2nd AudioContext). */
   localSpeaking?: boolean
   objectFit?: 'cover' | 'contain'
-  /** Smaller overlays for thumbnail/PiP use. */
+  /** Smaller overlays for thumbnail use. */
   compact?: boolean
-  /** When set, shows a hover "expand" button that spotlights this tile. */
+  /** When set, shows a "spotlight" button that enlarges this tile. */
   onExpand?: () => void
 }) {
   const showVideo = Boolean(participant.videoEnabled && participant.stream)
+  const name = participant.isLocal ? `${participant.displayName} (you)` : participant.displayName
 
   // Remote tiles analyse their own incoming audio; the local tile reuses the
   // value computed once by the parent.
@@ -46,11 +48,12 @@ export function VideoTile({
   return (
     <div
       className={cn(
-        'group relative size-full overflow-hidden rounded-xl border bg-zinc-900 transition-shadow duration-150',
-        participant.isLocal && !speaking && 'border-primary/40',
+        'group relative size-full overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none',
+        styles.tileIn,
+        compact && 'rounded-xl',
         speaking
-          ? 'border-primary shadow-[0_0_0_2px_var(--color-primary)]'
-          : !participant.isLocal && 'border-white/[0.08]',
+          ? 'border-[#8f78ea] shadow-[0_0_0_2px_#8f78ea]'
+          : 'border-border',
       )}
     >
       {showVideo ? (
@@ -61,16 +64,10 @@ export function VideoTile({
           objectFit={objectFit}
         />
       ) : (
-        <div className="flex size-full items-center justify-center">
-          <Avatar
-            className={cn(
-              'transition-transform',
-              compact ? 'size-10' : 'size-20',
-              speaking && 'ring-2 ring-primary',
-            )}
-          >
+        <div className="flex size-full items-center justify-center bg-[radial-gradient(closest-side,rgb(109_79_216/0.16),transparent)]">
+          <Avatar className={compact ? 'size-10' : 'size-16 sm:size-20'}>
             {participant.avatarUrl ? (
-              <AvatarImage src={participant.avatarUrl} alt={participant.displayName} />
+              <AvatarImage src={participant.avatarUrl} alt="" />
             ) : null}
             <AvatarFallback className={compact ? 'text-sm' : 'text-2xl'}>
               {initialsFromName(participant.displayName)}
@@ -79,8 +76,8 @@ export function VideoTile({
         </div>
       )}
 
-      {/* Always visible on touch screens (there's no hover to reveal it);
-          desktop keeps the tidier hover-only reveal. */}
+      {/* Shown all the time on touch screens (there's no hover to reveal it).
+          With a mouse it fades in on hover, and on keyboard focus. */}
       {onExpand && (
         <button
           type="button"
@@ -88,39 +85,44 @@ export function VideoTile({
             e.stopPropagation()
             onExpand()
           }}
-          aria-label="Expand"
-          className="absolute left-2 top-2 block rounded-md bg-black/55 p-1.5 text-white backdrop-blur transition-colors hover:bg-black/75 sm:hidden sm:group-hover:block"
+          aria-label={`Spotlight ${name}`}
+          title="Spotlight"
+          className="absolute left-2 top-2 flex size-9 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition-[opacity,background-color] duration-150 hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
         >
-          <Maximize2 className="size-3.5" />
+          <Maximize2 className="size-4" aria-hidden="true" />
         </button>
       )}
 
-      {/* Top-right status: connection (remote) + camera-off indicator. */}
+      {/* Top right: a connection warning (remote only) and camera-off. */}
       <div className="absolute right-2 top-2 flex items-center gap-1.5">
-        {!participant.videoEnabled && (
-          <span className="rounded-md bg-black/55 p-1 backdrop-blur">
-            <VideoOff className="size-3.5 text-white/90" />
-          </span>
-        )}
         {!participant.isLocal && (
-          <span className="rounded-md bg-black/55 p-1.5 backdrop-blur">
-            <ConnectionBadge state={participant.connectionState} />
+          <ConnectionBadge state={participant.connectionState} compact={compact} />
+        )}
+        {!participant.videoEnabled && (
+          <span
+            className="flex size-7 items-center justify-center rounded-full bg-black/60 backdrop-blur"
+            title="Camera off"
+          >
+            <VideoOff className="size-3.5 text-white" aria-hidden="true" />
+            <span className="sr-only">Camera off</span>
           </span>
         )}
       </div>
 
-      {/* Bottom-left: name + mic state. */}
+      {/* Bottom left: name and mic state. */}
       <div
         className={cn(
-          'absolute bottom-2 left-2 flex items-center gap-1.5 rounded-md bg-black/50 px-2 py-1 text-white backdrop-blur',
-          compact ? 'text-[10px]' : 'text-xs',
+          'absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/60 font-medium text-white backdrop-blur',
+          compact ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-[0.8125rem]',
         )}
       >
-        {!participant.audioEnabled && <MicOff className="size-3 text-red-400" />}
-        <span className={cn('truncate', compact ? 'max-w-[6rem]' : 'max-w-[12rem]')}>
-          {participant.displayName}
-          {participant.isLocal ? ' (You)' : ''}
-        </span>
+        {!participant.audioEnabled && (
+          <>
+            <MicOff className="size-3.5 shrink-0 text-red-400" aria-hidden="true" />
+            <span className="sr-only">Muted:</span>
+          </>
+        )}
+        <span className="truncate">{name}</span>
       </div>
     </div>
   )
