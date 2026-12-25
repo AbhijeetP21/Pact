@@ -28,10 +28,9 @@ export function ShareLinkCard({ url }: { url: string }) {
         value={url}
         aria-label="Shareable room link"
         onFocus={(e) => e.currentTarget.select()}
-        // Override both of Input's responsive size slots: 16px on phones
-        // (sub-16px focused inputs trigger iOS force-zoom — this one is
-        // focusable and select-on-focus), compact mono on desktop.
-        className="font-mono text-base sm:text-xs"
+        // 16px on phones (sub-16px focused inputs trigger iOS force-zoom, and
+        // this one is select-on-focus); 15px mono on wider screens.
+        className="h-12 font-mono text-base sm:text-[0.9375rem]"
       />
       <Button
         type="button"
@@ -39,12 +38,13 @@ export function ShareLinkCard({ url }: { url: string }) {
         size="icon"
         onClick={copy}
         aria-label="Copy link"
-        className="size-10 shrink-0"
+        className="size-12 shrink-0 active:scale-95 motion-reduce:active:scale-100"
       >
+        {/* The icon swaps with a small pop when the link is copied. */}
         {copied ? (
-          <Check className="size-4 text-primary" />
+          <Check className="size-5 text-primary motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200" />
         ) : (
-          <Copy className="size-4" />
+          <Copy className="size-5" />
         )}
       </Button>
     </div>

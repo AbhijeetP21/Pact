@@ -2,8 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode is forced via the `dark` class on <html>. This variant makes
-   `dark:` utilities resolve against that class rather than the OS preference. */
+/* Dark mode is the `dark` class on <html>, set from the reader's System / Light /
+   Dark choice (lib/theme.ts). This variant makes `dark:` utilities follow that
+   class rather than the OS preference directly. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -36,7 +37,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Light theme kept as a sensible fallback; the app forces `.dark` everywhere. */
+/* Light theme. The live call screen stays dark (app/room/[slug]/layout.tsx). */
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

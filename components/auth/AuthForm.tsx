@@ -64,17 +64,16 @@ export function AuthForm() {
           <Mail className="size-5 text-primary" />
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-medium">Magic link sent</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-lg font-semibold">Magic link sent</p>
+          <p className="text-base text-muted-foreground">
             We emailed a sign-in link to{' '}
             <span className="text-foreground">{email.trim()}</span>.
           </p>
         </div>
         <Button
           variant="ghost"
-          size="sm"
           onClick={() => setMagicSent(false)}
-          className="mt-1"
+          className="mt-1 h-11 px-4 text-base"
         >
           Use a different email
         </Button>
@@ -83,11 +82,11 @@ export function AuthForm() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Button
         type="button"
         variant="outline"
-        className="h-10 w-full"
+        className="h-12 w-full gap-2.5 text-base active:scale-[0.98] motion-reduce:active:scale-100"
         onClick={signInWithGoogle}
         disabled={pending !== null}
       >
@@ -101,13 +100,15 @@ export function AuthForm() {
 
       <div className="flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs text-muted-foreground">or</span>
+        <span className="text-[0.9375rem] text-muted-foreground">or</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
-      <form onSubmit={signInWithMagicLink} className="space-y-3">
+      <form onSubmit={signInWithMagicLink} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email" className="text-base">
+            Email
+          </Label>
           <Input
             id="email"
             type="email"
@@ -118,11 +119,12 @@ export function AuthForm() {
             onChange={(e) => setEmail(e.target.value)}
             disabled={pending !== null}
             required
+            className="h-12 text-base sm:text-base"
           />
         </div>
         <Button
           type="submit"
-          className="h-10 w-full"
+          className="h-12 w-full text-base active:scale-[0.98] motion-reduce:active:scale-100"
           disabled={pending !== null || email.trim().length === 0}
         >
           {pending === 'magic' ? (
@@ -137,7 +139,7 @@ export function AuthForm() {
 
 function GoogleIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"

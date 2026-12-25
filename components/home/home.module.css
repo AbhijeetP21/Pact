@@ -1,0 +1,1038 @@
+/*
+ * Homepage only. The rest of the app keeps its Tailwind + shadcn styling.
+ * Layout follows a "spectrum" opening: the field blends violet into the page
+ * colour, and the words sit on the flat stop on the right.
+ *
+ * Type uses rem (+ a little vw) so it follows the reader's browser font size
+ * and zoom. Body text never goes below 1rem; captions stay at 0.9375rem.
+ * Every section's text shares one left edge: the content column's start.
+ */
+
+/* ───────────────────────── Page tokens (shared palette in tokens.module.css) ───────────────────────── */
+
+.page {
+  composes: tokens from './tokens.module.css';
+
+  /* Diagram colours */
+  --d-node: #ffffff;
+  --d-node-stroke: rgb(22 20 29 / 0.3);
+  --d-glyph: #6f6982;
+  --d-hub: #e7e4f1;
+  --d-line: #8d879f;
+  --d-tile: #dcd6ee;
+
+  --side: clamp(1.25rem, 4vw, 6rem);
+  --gap: clamp(1rem, 1.8vw, 2.25rem);
+  --max: 92rem;
+  /* Left edge of the content column, shared by the bar, hero and sections. */
+  --edge: max(var(--side), calc((100% - var(--max)) / 2 + var(--side)));
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+:global(.dark) .page {
+  --d-node: #1c1927;
+  --d-node-stroke: rgb(244 242 248 / 0.35);
+  --d-glyph: #8f89a3;
+  --d-hub: #2a2536;
+  --d-line: #7e7891;
+  --d-tile: #2a2340;
+}
+
+.page :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+
+.page :where(a, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Text links: the underline fades in on hover instead of popping. */
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link,
+  .menu > a {
+    transition:
+      text-decoration-color 160ms ease,
+      color 160ms ease,
+      opacity 160ms ease;
+  }
+}
+
+/* ───────────────────────── Top bar ───────────────────────── */
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1rem, 2vw, 1.75rem);
+  padding-inline: var(--edge);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+  /* 24px on phones up to 28px on wide screens: clear, but quieter than the headline. */
+  font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem);
+  font-weight: 815;
+  letter-spacing: -0.01em;
+}
+
+/* The Pact mark: a violet disc in a softer ring, as in the app icon. */
+.mark {
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  border-radius: 50%;
+  background: #8f78ea;
+  /* A thin ring in the page colour keeps the dot visible over the violet field. */
+  box-shadow:
+    0 0 0 0.1em var(--paper),
+    0 0 0 0.2em rgb(109 79 216 / 0.45);
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    transition: transform 200ms var(--ease-out);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .mark {
+    transform: scale(1.12);
+  }
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 480;
+}
+
+.menu > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu > a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (max-width: 760px) {
+  .menu .menuSecondary,
+  .menu .menuTheme {
+    display: none;
+  }
+}
+
+/* ───────────────────────── Opening ───────────────────────── */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  min-block-size: 100svh;
+  padding-block: calc(var(--side) + 4rem) var(--side);
+  padding-inline: var(--edge);
+  column-gap: var(--gap);
+  /* The text column matches the flat stop in the field (57% to 95%). */
+  grid-template-columns: 52fr 43fr 5fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    '. . .'
+    '. title .'
+    '. lede .'
+    '. action .'
+    '. . .';
+}
+
+.heroArt {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper) var(--field-wide) center / cover no-repeat;
+}
+
+.title {
+  grid-area: title;
+  align-self: end;
+  font-size: clamp(2.5rem, 1.3rem + 4.4vw, 6.75rem);
+  font-weight: 815;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.lede {
+  grid-area: lede;
+  margin-block-start: clamp(1rem, 1.6vw, 1.75rem);
+  max-inline-size: 36ch;
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.heroAction {
+  grid-area: action;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-block-start: clamp(1.5rem, 2.4vw, 2.5rem);
+  max-inline-size: 30rem;
+}
+
+.note {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-block-size: auto;
+    padding: 0 var(--side) clamp(3rem, 12vw, 4rem);
+  }
+
+  /* On phones the field becomes a band above the words, so the type stays on solid colour. */
+  .heroArt {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    block-size: 30svh;
+    min-block-size: 12rem;
+    margin-inline: calc(-1 * var(--side));
+    margin-block-end: 1.5rem;
+    background-image: var(--field-phone);
+    background-position: 50% 8%;
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+
+  .title {
+    font-size: clamp(2.25rem, 1.2rem + 6vw, 3.5rem);
+  }
+
+  .heroAction {
+    max-inline-size: none;
+    justify-items: stretch;
+  }
+}
+
+/* Primary action: Pact violet with the clipped-corner shape. */
+.button {
+  --fill: var(--violet);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: 3.125rem;
+  padding: 0.8rem 1.6rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem);
+  font-weight: 620;
+  line-height: 1.28;
+  touch-action: manipulation;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(0.65em 0, 100% 0, 100% calc(100% - 0.65em), calc(100% - 0.65em) 100%, 0 100%, 0 0.65em);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button::before {
+    transition:
+      transform 220ms var(--ease-out),
+      clip-path 220ms var(--ease-out),
+      background-color 160ms ease;
+  }
+}
+
+/* Hover: the cut corners swap sides and the violet deepens. */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    --fill: var(--violet-hover);
+  }
+
+  .button:hover::before {
+    clip-path: polygon(0 0, calc(100% - 0.65em) 0, 100% 0.65em, 100% 100%, 0.65em 100%, 0 calc(100% - 0.65em));
+  }
+}
+
+.button:active::before {
+  transition-duration: 90ms;
+  transform: scale(0.97);
+}
+
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+
+  .button::before {
+    display: none;
+  }
+}
+
+/* ───────────────────────── Story ───────────────────────── */
+
+.flow {
+  max-inline-size: var(--max);
+  margin-inline: auto;
+  padding-block-end: clamp(4rem, 9vw, 10rem);
+}
+
+.flow > * {
+  box-sizing: border-box;
+  display: grid;
+  padding-inline: var(--side);
+  column-gap: var(--gap);
+  align-items: start;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow-wrap: break-word;
+  margin-block-start: clamp(5rem, 10vw, 11rem);
+}
+
+.flow > * > * {
+  min-inline-size: 0;
+}
+
+.heading {
+  font-size: clamp(1.875rem, 1.2rem + 2.4vw, 4rem);
+  font-weight: 760;
+  letter-spacing: -0.01em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.flow > * > .heading {
+  grid-area: heading;
+}
+
+/* Heading and its paragraph kept together, both on the same left edge. */
+.stack {
+  display: grid;
+  gap: clamp(1rem, 1.6vw, 1.5rem);
+  justify-items: start;
+}
+
+.text {
+  max-inline-size: 46ch;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.text strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.caption {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.sample {
+  display: inline-block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.1rem 0.65rem;
+}
+
+/* How a call travels: two views on one axis. */
+.route {
+  row-gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-areas:
+    'heading heading heading heading . .'
+    'work work work other other other'
+    'context context context context . .';
+}
+
+.route > .work {
+  grid-area: work;
+}
+
+.route > .other {
+  grid-area: other;
+}
+
+.route > .context {
+  grid-area: context;
+}
+
+.diagram {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.diagram svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.diagramTitle {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+/* "Pact" in the diagram title, underlined in the brand violet. */
+.brandWord {
+  text-decoration: underline;
+  text-decoration-color: var(--violet);
+  text-decoration-thickness: 0.18em;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+}
+
+/* Diagram parts. CSS sizes are in SVG user units, so labels scale with the drawing. */
+.dNode {
+  fill: var(--d-node);
+  stroke: var(--d-node-stroke);
+}
+
+.dGlyph {
+  fill: var(--d-glyph);
+}
+
+.dHub {
+  fill: var(--d-hub);
+  stroke: var(--d-line);
+}
+
+.dTile {
+  fill: var(--d-tile);
+}
+
+.dLine {
+  stroke: var(--d-line);
+  stroke-width: 2;
+}
+
+.dWarm {
+  stroke: var(--warm);
+  stroke-width: 2;
+}
+
+.dDash {
+  stroke: var(--d-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.dArrow {
+  stroke: var(--warm);
+  stroke-width: 2;
+}
+
+.dArrowHead {
+  fill: var(--warm);
+}
+
+.dBytes {
+  fill: var(--d-node);
+  stroke: var(--warm);
+}
+
+/* Bytes scroll up by one full set (5 rows x 24 units), then loop. */
+@media (prefers-reduced-motion: no-preference) {
+  .dStream {
+    animation: byteFlow 9s linear infinite;
+  }
+}
+
+@keyframes byteFlow {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-120px);
+  }
+}
+
+.dDotPlain {
+  fill: var(--d-line);
+}
+
+.dDotWarm {
+  fill: var(--warm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dTravel {
+    display: none;
+  }
+}
+
+.dLabel {
+  fill: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.dHubText {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.dHubTextSmall {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.dSmall {
+  fill: var(--ink-soft);
+  font-size: 15px;
+}
+
+.dWarmText {
+  fill: var(--warm-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dCode {
+  fill: var(--warm-ink);
+  font-size: 15px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.diagram .sealTall {
+  display: none;
+}
+
+/* Share a link. */
+.share {
+  row-gap: clamp(1.5rem, 2.5vw, 2.25rem);
+  grid-template-areas:
+    'heading heading heading heading . .'
+    'work work work work work work'
+    'action action action action . .';
+}
+
+.share > .work {
+  grid-area: work;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding-block: clamp(1.5rem, 3vw, 2.75rem);
+  border-block: 1px solid var(--line);
+}
+
+.share > .action {
+  grid-area: action;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.linkText {
+  font-size: clamp(1.375rem, 0.7rem + 2.9vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.linkHost {
+  color: var(--ink-soft);
+  font-weight: 560;
+}
+
+.linkSlug {
+  color: var(--warm-ink);
+}
+
+/* Encryption close-up: words and drawing side by side. */
+.seal {
+  grid-template-areas: 'context context work work work work';
+  align-items: center;
+}
+
+.seal > .context {
+  grid-area: context;
+}
+
+.seal > .work {
+  grid-area: work;
+}
+
+/* What servers see: two lists under the heading. */
+.ledger {
+  row-gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-areas:
+    'heading heading heading heading . .'
+    'records records records records records records';
+}
+
+.records {
+  grid-area: records;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3.5rem) var(--gap);
+}
+
+.recordsFoot {
+  grid-column: 1 / -1;
+  max-inline-size: 70ch;
+}
+
+.list h3 {
+  font-size: 1.125rem;
+  font-weight: 650;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--line-strong);
+}
+
+.list ul {
+  list-style: none;
+  padding: 0;
+}
+
+.list li {
+  padding-block: 0.85rem;
+  border-block-end: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.list li strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.listNever h3 {
+  color: var(--warm-ink);
+}
+
+/* On-device processing: answer with a small example. */
+.device {
+  grid-template-areas: 'context context context . work work';
+  align-items: center;
+}
+
+.device > .context {
+  grid-area: context;
+}
+
+.device > .work {
+  grid-area: work;
+}
+
+/* Room for five: heading and words, then the whole surface. */
+.room {
+  row-gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-areas:
+    'context context context context . .'
+    'work work work work work work';
+}
+
+.room > .context {
+  grid-area: context;
+}
+
+.room > .work {
+  grid-area: work;
+}
+
+.big {
+  font-size: clamp(2.25rem, 1rem + 5vw, 7rem);
+}
+
+/* Closing: words, then the action and its terms. */
+.close {
+  row-gap: clamp(1.5rem, 2.5vw, 2.25rem);
+  grid-template-areas:
+    'context context context context . .'
+    'action action action action . .';
+}
+
+.close > .context {
+  grid-area: context;
+}
+
+.close > .action {
+  grid-area: action;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+@media (max-width: 760px) {
+  .flow > * {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: clamp(4rem, 16vw, 6rem);
+  }
+
+  .route {
+    grid-template-areas: 'heading' 'work' 'other' 'context';
+  }
+
+  .share {
+    grid-template-areas: 'heading' 'work' 'action';
+  }
+
+  .seal {
+    row-gap: 1.5rem;
+    grid-template-areas: 'context' 'work';
+  }
+
+  .ledger {
+    grid-template-areas: 'heading' 'records';
+  }
+
+  .records {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .device {
+    row-gap: 1.5rem;
+    grid-template-areas: 'context' 'work';
+  }
+
+  .room {
+    grid-template-areas: 'context' 'work';
+  }
+
+  .close {
+    grid-template-areas: 'context' 'action';
+  }
+
+  .share > .action,
+  .close > .action {
+    justify-items: stretch;
+  }
+
+  /* Larger labels in user units, so they stay near 15–17px on a phone. */
+  .dLabel {
+    font-size: 23px;
+  }
+
+  .dHubText,
+  .dSmall,
+  .dWarmText {
+    font-size: 20px;
+  }
+
+  .dHubTextSmall {
+    font-size: 18px;
+  }
+
+  .diagram .sealWide {
+    display: none;
+  }
+
+  .diagram .sealTall {
+    display: block;
+  }
+
+  .sealTall .dLabel {
+    font-size: 18px;
+  }
+
+  .sealTall .dSmall,
+  .sealTall .dCode {
+    font-size: 16px;
+  }
+}
+
+/* ───────────────────────── Shared small controls ───────────────────────── */
+
+.toggle,
+.seg button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle,
+  .seg button {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+}
+
+.toggle:active,
+.seg button:active {
+  transform: scale(0.96);
+}
+
+/* ───────────────────────── Blur demo ───────────────────────── */
+
+.blurDemo {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.blurFrame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  background: #1b1726;
+}
+
+.blurFrame svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.blurBack {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blurBack {
+    transition: filter 260ms var(--ease-out);
+  }
+}
+
+.blurOn .blurBack {
+  filter: blur(9px);
+}
+
+.blurControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 1rem 0.4rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    background: var(--surface-hover);
+    border-color: var(--ink);
+  }
+}
+
+.toggleTrack {
+  position: relative;
+  inline-size: 2.25rem;
+  block-size: 1.3rem;
+  border-radius: 999px;
+  background: var(--d-line);
+}
+
+.toggleTrack::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-start: 0.15rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggleTrack,
+  .toggleTrack::after {
+    transition:
+      background-color 200ms ease,
+      transform 200ms var(--ease-out);
+  }
+}
+
+.toggle[aria-pressed='true'] .toggleTrack {
+  background: var(--violet);
+}
+
+.toggle[aria-pressed='true'] .toggleTrack::after {
+  transform: translateX(0.95rem);
+}
+
+/* ───────────────────────── Grid demo ───────────────────────── */
+
+.gridDemo {
+  display: grid;
+  gap: 1rem;
+}
+
+.gridControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.gridControls > span {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.2rem;
+  background: var(--surface);
+}
+
+.seg button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seg button:not([aria-pressed='true']):hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The stage is a call screen, so it stays dark in both themes, like the real call. */
+.stage {
+  aspect-ratio: 16 / 9;
+  padding: clamp(0.5rem, 1.2vw, 1rem);
+  border-radius: 0.9rem;
+  background: #07060a;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+
+/* Tiles wrap into rows of --cols; a short last row stays centred, like the call grid. */
+.tiles {
+  --tile-gap: clamp(0.35rem, 0.8vw, 0.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+  inline-size: 100%;
+  align-content: center;
+  justify-content: center;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: calc((100% - (var(--cols) - 1) * var(--tile-gap)) / var(--cols) * var(--fit, 1));
+  border-radius: 0.6rem;
+  background: var(--tile, #221d31);
+  aspect-ratio: 16 / 9;
+  color: #f4f2f8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile {
+    transition:
+      opacity 220ms ease,
+      transform 260ms var(--ease-out);
+  }
+
+  @starting-style {
+    .tile {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(1.75rem, 5vw, 3.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  font-weight: 650;
+  font-size: clamp(0.875rem, 0.6rem + 1vw, 1.25rem);
+}
+
+.tileName {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  inset-block-end: 0.35rem;
+  font-size: clamp(0.75rem, 0.6rem + 0.4vw, 0.9375rem);
+  font-weight: 560;
+  color: #f4f2f8;
+}
+
+.speaking {
+  box-shadow: inset 0 0 0 2px #e8a06a;
+}

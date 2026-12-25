@@ -1,0 +1,293 @@
+/*
+ * Shell for Pact's small task pages (sign in, start a call). Same field,
+ * palette and type as the homepage. Two soft lights
+ * drift slowly over the field so the page feels alive; they only animate
+ * transform and opacity (cheap for the GPU) and stop under reduced motion.
+ */
+.page {
+  composes: tokens from '../home/tokens.module.css';
+  --side: clamp(1.25rem, 4vw, 4rem);
+
+  /* Pact violet for the shadcn buttons inside the form (white text passes AA). */
+  --primary: var(--violet);
+  --primary-foreground: #fff;
+  --ring: var(--violet);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'bar bar'
+    '. panel';
+  min-block-size: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow: clip;
+}
+
+/* ───────────── Field and lights ───────────── */
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  background: var(--paper) var(--field-wide) center / cover no-repeat;
+  transform-origin: 30% 50%;
+}
+
+.light,
+.lightTwo {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Warm light that drifts along the fold of the field. */
+.light {
+  inset-block-start: 15%;
+  inset-inline-start: 8%;
+  inline-size: 52vmax;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(242 176 122 / 0.5), rgb(242 176 122 / 0) 70%);
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+
+/* Cooler violet light, out of step with the warm one. */
+.lightTwo {
+  inset-block-start: 40%;
+  inset-inline-start: -10%;
+  inline-size: 60vmax;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(143 120 234 / 0.55), rgb(143 120 234 / 0) 70%);
+  mix-blend-mode: soft-light;
+  opacity: 0.8;
+}
+
+:global(.dark) .light,
+:global(.dark) .lightTwo {
+  mix-blend-mode: screen;
+}
+
+:global(.dark) .light {
+  opacity: 0.45;
+}
+
+:global(.dark) .lightTwo {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field {
+    animation: breathe 24s ease-in-out infinite alternate;
+  }
+
+  .light {
+    animation: driftWarm 15s ease-in-out infinite alternate;
+  }
+
+  .lightTwo {
+    animation: driftViolet 21s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes driftWarm {
+  0% {
+    transform: translate(-6%, -8%) scale(0.95);
+  }
+  50% {
+    transform: translate(10%, 12%) scale(1.1);
+  }
+  100% {
+    transform: translate(2%, 30%) scale(1);
+  }
+}
+
+@keyframes driftViolet {
+  0% {
+    transform: translate(10%, 10%) scale(1.05);
+  }
+  100% {
+    transform: translate(-4%, -22%) scale(0.92);
+  }
+}
+
+/* ───────────── Bar ───────────── */
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.75rem) var(--side);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+  /* 24px on phones up to 28px on wide screens: clear, but quieter than the headline. */
+  font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem);
+  font-weight: 815;
+  letter-spacing: -0.01em;
+}
+
+.mark {
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  border-radius: 50%;
+  background: #8f78ea;
+  /* A thin ring in the page colour keeps the dot visible over the violet field. */
+  box-shadow:
+    0 0 0 0.1em var(--paper),
+    0 0 0 0.2em rgb(109 79 216 / 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    transition: transform 200ms var(--ease-out);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .mark {
+    transform: scale(1.12);
+  }
+}
+
+.brand:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ───────────── Form panel ───────────── */
+
+.panel {
+  grid-area: panel;
+  display: grid;
+  align-content: center;
+  padding: clamp(1rem, 3vh, 3rem) var(--side) clamp(1.5rem, 5vh, 4rem);
+}
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
+  font-weight: 815;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  max-inline-size: 34ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 2.75rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back {
+    transition:
+      color 160ms ease,
+      text-decoration-color 160ms ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ───────────── Phones: field as a band, form below on solid colour ───────────── */
+
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'bar' 'band' 'panel';
+  }
+
+  .art {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    grid-area: band;
+    block-size: 24svh;
+    min-block-size: 9rem;
+    margin-block-start: -4.5rem;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+
+  .field {
+    background-image: var(--field-phone);
+    background-position: 50% 8%;
+  }
+
+  .bar {
+    position: relative;
+    z-index: 1;
+  }
+
+  .panel {
+    align-content: start;
+    padding-block-start: 0.5rem;
+  }
+}

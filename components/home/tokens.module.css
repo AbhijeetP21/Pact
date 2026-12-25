@@ -1,0 +1,45 @@
+/*
+ * Shared palette for Pact's public pages (homepage and sign-in).
+ * Light values first; the `dark` class on <html> swaps them.
+ * Every text colour here meets WCAG AA (4.5:1) on --paper.
+ */
+.tokens {
+  --paper: #f7f6fb;
+  --ink: #16141d;
+  --ink-soft: #55506a;
+  --line: rgb(22 20 29 / 0.14);
+  --line-strong: rgb(22 20 29 / 0.32);
+  --violet: #5b3fd0;
+  --violet-hover: #4a30b8;
+  --warm: #d4834a;
+  --warm-ink: #9a4d18;
+  --surface: #ecebf3;
+  --surface-hover: #e2e0ec;
+  --field-wide: url('/home/field-wide-light.webp');
+  --field-phone: url('/home/field-phone-light.webp');
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:global(.dark) .tokens {
+  --paper: #0b0a10;
+  --ink: #f4f2f8;
+  --ink-soft: #aaa5b9;
+  --line: rgb(244 242 248 / 0.12);
+  --line-strong: rgb(244 242 248 / 0.3);
+  --violet: #6d4fd8;
+  --violet-hover: #7d61e6;
+  --warm: #e8a06a;
+  --warm-ink: #e8a06a;
+  --surface: #15131d;
+  --surface-hover: #211e2c;
+  --field-wide: url('/home/field-wide.webp');
+  --field-phone: url('/home/field-phone.webp');
+}
+
+/* Readers who ask for more contrast get full-strength text and lines. */
+@media (prefers-contrast: more) {
+  .tokens {
+    --ink-soft: var(--ink);
+    --line: var(--line-strong);
+  }
+}
