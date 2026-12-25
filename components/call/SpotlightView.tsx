@@ -8,8 +8,8 @@ import { VideoTile } from '@/components/call/VideoTile'
 /**
  * Speaker/spotlight layout: one participant (or a shared screen) fills the
  * stage with `object-contain` so nothing is cropped, while everyone else sits
- * in a side filmstrip that never obstructs the stage. Click a thumbnail to swap
- * focus.
+ * in a filmstrip that never covers the stage: down the side on wide screens,
+ * along the bottom on phones. Tap a thumbnail to swap who's in the spotlight.
  */
 export function SpotlightView({
   participants,
@@ -32,7 +32,7 @@ export function SpotlightView({
   if (!focused) return null
 
   return (
-    <div className="flex size-full gap-3">
+    <div className="flex size-full flex-col gap-3 sm:flex-row">
       <div className="relative min-h-0 min-w-0 flex-1">
         <VideoTile
           participant={focused}
@@ -40,36 +40,41 @@ export function SpotlightView({
           localSpeaking={focused.isLocal ? localSpeaking : undefined}
           objectFit="contain"
         />
+        {/* Top left is free here: the stage tile has no spotlight button. */}
         <button
           type="button"
           onClick={onExit}
-          aria-label="Back to grid"
-          className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-black/55 px-2.5 py-1.5 text-xs text-white backdrop-blur transition-colors hover:bg-black/75"
+          className="absolute left-2 top-2 flex h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-[0.8125rem] font-medium text-white backdrop-blur transition-colors hover:bg-black/80"
         >
-          <LayoutGrid className="size-4" />
-          Grid
+          <LayoutGrid className="size-4" aria-hidden="true" />
+          Back to grid
         </button>
       </div>
 
       {others.length > 0 && (
-        <aside className="flex w-36 shrink-0 flex-col gap-2 overflow-y-auto pb-2 sm:w-48">
+        <ul
+          aria-label="Others in the call"
+          // Padding leaves room for the focus outline, which the scroller would clip.
+          className="flex shrink-0 gap-2 overflow-x-auto p-1 sm:w-48 sm:flex-col sm:overflow-y-auto sm:overflow-x-visible"
+        >
           {others.map((p) => (
-            <button
-              key={p.peerId}
-              type="button"
-              onClick={() => onFocus(p.peerId)}
-              aria-label={`Focus ${p.displayName}`}
-              className="aspect-video w-full shrink-0 overflow-hidden rounded-lg outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <VideoTile
-                participant={p}
-                mirror={p.isLocal && mirrorLocal}
-                localSpeaking={p.isLocal ? localSpeaking : undefined}
-                compact
-              />
-            </button>
+            <li key={p.peerId} className="w-32 shrink-0 sm:w-full">
+              <button
+                type="button"
+                onClick={() => onFocus(p.peerId)}
+                aria-label={`Spotlight ${p.displayName}`}
+                className="block aspect-video w-full overflow-hidden rounded-xl"
+              >
+                <VideoTile
+                  participant={p}
+                  mirror={p.isLocal && mirrorLocal}
+                  localSpeaking={p.isLocal ? localSpeaking : undefined}
+                  compact
+                />
+              </button>
+            </li>
           ))}
-        </aside>
+        </ul>
       )}
     </div>
   )
