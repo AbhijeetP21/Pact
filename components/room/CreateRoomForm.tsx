@@ -68,10 +68,11 @@ export function CreateRoomForm({ userId }: { userId: string }) {
 
   if (created) {
     return (
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <p className="text-sm font-medium">Your room is ready</p>
-          <p className="text-sm text-muted-foreground">
+      // Fades up into place when the room is created (skipped under reduced motion).
+      <div className="space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
+        <div className="space-y-2" role="status">
+          <p className="text-xl font-semibold">Your room is ready</p>
+          <p className="text-base text-muted-foreground">
             Share this link with up to four other people. Anyone with the link
             can join after signing in.
           </p>
@@ -81,19 +82,21 @@ export function CreateRoomForm({ userId }: { userId: string }) {
 
         <Link
           href={`/room/${created.slug}`}
-          className={cn(buttonVariants({ size: 'lg' }), 'h-11 w-full text-base')}
+          className={cn(buttonVariants({ size: 'lg' }), 'group/enter h-12 w-full gap-2 text-base active:scale-[0.98] motion-reduce:active:scale-100')}
         >
           Enter room
-          <ArrowRight className="size-4" />
+          <ArrowRight className="size-4 transition-transform duration-200 ease-out motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover/enter:translate-x-0.5" />
         </Link>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="room-name">Room name (optional)</Label>
+        <Label htmlFor="room-name" className="text-base">
+          Room name (optional)
+        </Label>
         <Input
           id="room-name"
           value={name}
@@ -101,8 +104,10 @@ export function CreateRoomForm({ userId }: { userId: string }) {
           placeholder="Friday standup"
           maxLength={MAX_DISPLAY_NAME_LENGTH}
           disabled={submitting}
+          className="h-12 text-base sm:text-base"
+          aria-describedby="room-name-hint"
         />
-        <p className="text-xs text-muted-foreground">
+        <p id="room-name-hint" className="text-[0.9375rem] text-muted-foreground">
           Shown to people in the room. Leave blank for an unnamed room.
         </p>
       </div>
@@ -110,7 +115,7 @@ export function CreateRoomForm({ userId }: { userId: string }) {
       <Button
         type="submit"
         size="lg"
-        className="h-11 w-full text-base"
+        className="h-12 w-full gap-2 text-base active:scale-[0.98] motion-reduce:active:scale-100"
         disabled={submitting}
       >
         {submitting ? (

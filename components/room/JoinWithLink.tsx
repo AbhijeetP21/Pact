@@ -41,19 +41,19 @@ export function JoinWithLink() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-md items-center gap-2">
+    <form onSubmit={handleSubmit} className="flex w-full max-w-md flex-wrap items-center gap-2">
       <Input
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Paste a room link to join"
         aria-label="Room link or code"
-        className="h-11"
+        className="h-11 min-w-0 flex-1 basis-48 text-base sm:text-base"
       />
       <Button
         type="submit"
         variant="outline"
         size="lg"
-        className="h-11 shrink-0"
+        className="h-11 shrink-0 text-base"
         disabled={extractSlug(value) === null}
       >
         Join

@@ -1,0 +1,261 @@
+/*
+ * Scenic footer. --sky equals the scene's top edge so text and picture read as
+ * one image. Light theme: a dusk sky. Dark theme: night. Both change together.
+ */
+.footer {
+  --sky: #f7f6fb;
+  --sky-low: #f6dfcf;
+  --ink: #16141d;
+  --ink-soft: #55506a;
+  --line: rgb(22 20 29 / 0.16);
+  --far: #ddd6ea;
+  --mid: #c9bfdc;
+  --mid2: #bcb1d3;
+  --near: #ab9fc6;
+  --tree: #9d90bb;
+  --wall: #8d80ad;
+  --roof: #75689a;
+  --door: #a397c2;
+  --window: #f0a35f;
+  --string: #4b4262;
+  --can: #5d5378;
+  --glow: rgb(240 163 95 / 0.32);
+  --star-opacity: 0;
+  --gutter: clamp(1.25rem, 4vw, 6rem);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin-block-start: clamp(4rem, 8vw, 8rem);
+  background: var(--sky);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+:global(.dark) .footer {
+  --sky: #0b0a10;
+  --sky-low: #1b1530;
+  --ink: #f4f2f8;
+  --ink-soft: #aaa5b9;
+  --line: rgb(244 242 248 / 0.14);
+  --far: #15121f;
+  --mid: #1c1829;
+  --mid2: #211c30;
+  --near: #272138;
+  --tree: #16131f;
+  --wall: #2c2639;
+  --roof: #352e45;
+  --door: #3c3450;
+  --window: #e8a06a;
+  --string: #d8d1e6;
+  --can: #b9b2c8;
+  --glow: rgb(232 160 106 / 0.26);
+  --star-opacity: 0.6;
+}
+
+@media (prefers-contrast: more) {
+  .footer {
+    --ink-soft: var(--ink);
+  }
+}
+
+.footer :where(p, ul) {
+  margin: 0;
+}
+
+/* Same content column as the page above. */
+.inner {
+  max-width: 92rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) 0;
+}
+
+.top {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.75rem;
+  font-weight: 815;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.mark {
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  border-radius: 50%;
+  background: #8f78ea;
+  box-shadow: 0 0 0 0.16em rgb(109 79 216 / 0.3);
+}
+
+.line {
+  margin-top: 0.75rem;
+  max-width: 34ch;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.group {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.footer ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer a {
+    transition:
+      color 160ms ease,
+      text-decoration-color 160ms ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* The picture sits fully below the text; its empty sky is the space between. */
+.scene {
+  display: block;
+  width: 100%;
+  height: clamp(16rem, 30vw, 32rem);
+}
+
+.skyTop {
+  stop-color: var(--sky);
+}
+
+.skyLow {
+  stop-color: var(--sky-low);
+}
+
+.glowIn {
+  stop-color: var(--glow);
+}
+
+.glowOut {
+  stop-color: var(--glow);
+  stop-opacity: 0;
+}
+
+.stars {
+  fill: #f4f2f8;
+  opacity: var(--star-opacity);
+}
+
+.far {
+  fill: var(--far);
+}
+
+.mid {
+  fill: var(--mid);
+}
+
+.mid2 {
+  fill: var(--mid2);
+}
+
+.near {
+  fill: var(--near);
+}
+
+.tree {
+  fill: var(--tree);
+}
+
+.wall {
+  fill: var(--wall);
+}
+
+.roof {
+  fill: var(--roof);
+}
+
+.door {
+  fill: var(--door);
+}
+
+.window {
+  fill: var(--window);
+}
+
+.string {
+  fill: none;
+  stroke: var(--string);
+  stroke-opacity: 0.8;
+  stroke-width: 1.5;
+}
+
+.can {
+  fill: var(--can);
+}
+
+.signal {
+  fill: var(--window);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signals {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .nav {
+    grid-template-columns: repeat(2, auto);
+    justify-content: end;
+    column-gap: clamp(2.5rem, 6vw, 5.5rem);
+  }
+}
